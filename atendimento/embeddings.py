@@ -1,8 +1,8 @@
 """Embeddings: API no padrão OpenAI quando configurada, senão um embedding local.
 
-O embedding local é um "hashing trick" de palavras e trigramas de caracteres: não
-entende sinônimos como um modelo de verdade, mas é determinístico, grátis e permite
-rodar o projeto inteiro (e o CI) sem chave e sem baixar modelo.
+O embedding local é um "hashing trick" de palavras e trigramas de caracteres:
+determinístico, grátis e permite rodar o projeto inteiro (e o CI) sem chave.
+Limitação conhecida: não entende sinônimos ("laptop" x "notebook") como um modelo de verdade.
 """
 
 import hashlib

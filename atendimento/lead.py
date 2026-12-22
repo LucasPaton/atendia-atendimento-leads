@@ -32,11 +32,26 @@ class DadosLead(BaseModel):
 CATEGORIAS = {
     "notebook": ("notebook", "laptop"),
     "monitor": ("monitor", "tela extra", "ultrawide"),
-    "periferico": ("teclado", "mouse", "headset", "fone", "webcam", "caixa de som", "mousepad"),
+    "periferico": (
+        "teclado",
+        "mouse",
+        "headset",
+        "fone de ouvido",
+        "webcam",
+        "caixa de som",
+        "mousepad",
+    ),
     "rede": ("roteador", "wi-fi", "wifi", "mesh", "repetidor", "switch", "internet"),
     "armazenamento": ("ssd", "hd externo", "pendrive", "microsd", "armazenamento"),
     "cabo": ("cabo", "hdmi", "adaptador", "hub usb"),
-    "acessorio": ("nobreak", "carregador", "mochila", "suporte", "base refrigerada"),
+    "acessorio": (
+        "nobreak",
+        "carregador",
+        "mochila",
+        "suporte articulado",
+        "suporte para monitor",
+        "base refrigerada",
+    ),
 }
 URGENCIA_ALTA = ("urgente", "hoje", "amanha", "o quanto antes", "essa semana", "rapido")
 URGENCIA_BAIXA = ("sem pressa", "mes que vem", "pesquisando", "so olhando", "futuramente")
@@ -141,7 +156,10 @@ def extrair(
 
 
 def atualizar(anterior: DadosLead, novo: DadosLead) -> DadosLead:
-    """O que o cliente já disse fica; informação nova sobrescreve."""
+    """O que o cliente já disse fica; informação nova sobrescreve.
+
+    Limitação conhecida: cada mensagem é lida isolada; "na verdade é menos" não é entendido.
+    """
     return anterior.model_copy(update=novo.model_dump(exclude_none=True))
 
 

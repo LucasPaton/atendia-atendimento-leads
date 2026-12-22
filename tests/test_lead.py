@@ -110,3 +110,7 @@ def test_llm_nao_pode_inventar_contato(llm_configurado):
 def test_llm_invalido_ou_fora_do_ar_cai_para_regras(llm_configurado, cliente):
     dados = lead.extrair("quero comprar um notebook hoje", cliente=cliente)
     assert (dados.interesse, dados.urgencia) == ("notebook", "alta")
+
+
+def test_telefone_nao_vira_interesse_em_fone():
+    assert lead.extrair_por_regras("meu telefone é (11) 98765-4321").interesse is None

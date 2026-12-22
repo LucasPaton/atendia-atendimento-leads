@@ -1,4 +1,7 @@
-"""API HTTP do atendimento."""
+"""API HTTP do atendimento.
+
+Limitação conhecida: sem autenticação nem limite de requisições; é uma demonstração.
+"""
 
 from contextlib import asynccontextmanager
 from pathlib import Path

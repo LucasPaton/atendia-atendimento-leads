@@ -95,7 +95,7 @@
     const dados = await r.json();
     const meta = dados.escalar_humano
       ? `Passado para humano (${dados.motivo_escalonamento})`
-      : `Fontes: ${dados.fontes.join(", ")} · origem: ${dados.origem} · ${dados.tempo_resposta_ms} ms`;
+      : `Fontes: ${dados.fontes.join(", ") || "-"} · origem: ${dados.origem} · ${dados.tempo_resposta_ms} ms`;
     adicionar(dados.resposta, "assistente" + (dados.escalar_humano ? " humano" : ""), meta);
     mostrarLead(dados.lead);
   });
