@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir ".[painel]" && useradd --create-home app
 COPY dados ./dados
 COPY avaliacao ./avaliacao
 COPY painel ./painel
+COPY .streamlit ./.streamlit
 ENV PASTA_DADOS=/app/dados
 USER app
 EXPOSE 8000 8501

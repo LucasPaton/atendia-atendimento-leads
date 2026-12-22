@@ -9,7 +9,15 @@ import streamlit as st
 from atendimento import config
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
-CAMPOS_LEAD = ("nome", "contato", "interesse", "orcamento", "urgencia", "intencao_compra")
+CAMPOS_LEAD = {
+    "nome": "nome",
+    "contato": "contato",
+    "interesse": "interesse",
+    "orcamento": "orçamento (R$)",
+    "urgencia": "urgência",
+    "intencao_compra": "intenção de compra",
+}
+COR = "#34D399"  # primária do tema (.streamlit/config.toml)
 
 st.set_page_config(page_title=f"{config.NOME_PRODUTO} · painel", layout="wide")
 st.title(f"{config.NOME_PRODUTO} · painel de atendimento")
@@ -31,21 +39,22 @@ if m["conversas_simuladas"]:
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Conversas", m["total_conversas"])
-c2.metric("Tempo médio da 1ª resposta", f"{m['tempo_medio_primeira_resposta_ms'] / 1000:.2f} s")
+c2.metric(
+    "Tempo médio da 1ª resposta",
+    f"{m['tempo_medio_primeira_resposta_ms'] / 1000:.2f} s".replace(".", ","),
+)
 c3.metric("Resolvidas sem humano", f"{m['pct_resolvido_sem_humano']:.0f}%")
 c4.metric("Leads quentes", m["leads_por_temperatura"]["quente"])
 
 esquerda, direita = st.columns(2)
 with esquerda:
     st.subheader("Leads por temperatura")
-    st.bar_chart(
-        pd.Series(m["leads_por_temperatura"], name="leads"), color="#1d4ed8", horizontal=True
-    )
+    st.bar_chart(pd.Series(m["leads_por_temperatura"], name="leads"), color=COR, horizontal=True)
 with direita:
     st.subheader("Produtos e temas mais consultados")
     temas = pd.DataFrame(m["temas_mais_perguntados"])
     if not temas.empty:
-        st.bar_chart(temas.set_index("titulo")["total"], color="#1d4ed8", horizontal=True)
+        st.bar_chart(temas.set_index("titulo")["total"], color=COR, horizontal=True)
 
 st.subheader("Leads mais promissores")
 if leads:
@@ -53,7 +62,7 @@ if leads:
         [
             {
                 "conversa": lead["conversa_id"],
-                **{campo: lead["dados"].get(campo) for campo in CAMPOS_LEAD},
+                **{rotulo: lead["dados"].get(campo) for campo, rotulo in CAMPOS_LEAD.items()},
                 "nota": lead["nota"],
                 "temperatura": lead["temperatura"],
                 "enviado ao CRM": lead["enviado_crm"],

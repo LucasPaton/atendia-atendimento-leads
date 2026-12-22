@@ -1,0 +1,8 @@
+# Tema do painel: o mesmo do banner e do chat (verde-noite + esmeralda).
+[theme]
+base = "dark"
+primaryColor = "#34D399"
+backgroundColor = "#0B2321"
+secondaryBackgroundColor = "#123230"
+textColor = "#ECFDF5"
+font = "sans serif"

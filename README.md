@@ -1,17 +1,14 @@
-# AtendIA
+<p align="center"><img src="docs/banner.svg" width="100%" alt="AtendIA: chat que responde pela base da loja e qualifica leads"></p>
 
-**Atendimento com IA e qualificação de leads para loja de informática**
+<p align="center">
+  <a href="https://github.com/LucasPaton/atendia-atendimento-leads/actions/workflows/ci.yml"><img src="https://github.com/LucasPaton/atendia-atendimento-leads/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Python_3.12-0B2321?style=flat-square&logo=python&logoColor=34D399" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/FastAPI-0B2321?style=flat-square&logo=fastapi&logoColor=34D399" alt="FastAPI">
+  <img src="https://img.shields.io/badge/PostgreSQL_+_pgvector-0B2321?style=flat-square&logo=postgresql&logoColor=34D399" alt="PostgreSQL + pgvector">
+  <img src="https://img.shields.io/badge/Streamlit-0B2321?style=flat-square&logo=streamlit&logoColor=34D399" alt="Streamlit">
+</p>
 
-[![CI](https://github.com/LucasPaton/atendia-atendimento-leads/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasPaton/atendia-atendimento-leads/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-REST-009688?logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-painel-FF4B4B?logo=streamlit&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-
-> "AtendIA" é um nome provisório. Nome do produto e da loja vêm das variáveis
-> `NOME_PRODUTO` e `NOME_LOJA` e aparecem na API, no chat e no painel.
-
+**Atendimento com IA para loja de informática: responde só com o que a loja sabe, passa para humano quando deve e separa quem está pronto para comprar.**
 Atendente virtual para uma loja **fictícia** de informática e eletrônicos (Pixel Norte
 Informática). O cliente pergunta no chat; a IA responde **só com o que está no catálogo e
 nas políticas da loja** (RAG com PostgreSQL + pgvector), cita as fontes, passa para um
@@ -23,11 +20,17 @@ Funciona com qualquer LLM compatível com a API da OpenAI (Ollama local e gráti
 OpenAI...). **Sem LLM e sem chave, tudo roda**: a busca usa um embedding local e a resposta é
 montada por modelo de texto com os dados do catálogo. É nesse modo que o CI roda.
 
+**[Arquitetura](#arquitetura) · [Como rodar](#como-rodar) · [Avaliação do RAG](#avaliação-do-rag) · [Design](docs/design.md)**
+
 | Chat | Painel (dados simulados) |
 |---|---|
 | ![Chat de demonstração](docs/chat.png) | ![Painel com dados simulados](docs/painel.png) |
 
-## Sobre
+> "AtendIA" é um nome provisório. Nome do produto e da loja vêm das variáveis
+> `NOME_PRODUTO` e `NOME_LOJA` e aparecem na API, no chat e no painel.
+> O banner sai de `scripts/gerar_banner.py`, que lê o mesmo `NOME_PRODUTO`.
+
+## Visão geral
 
 Loja pequena perde venda por demora: o cliente pergunta preço, frete ou parcelamento fora do
 horário e compra no concorrente. E quem atende gasta boa parte do dia repetindo as mesmas
@@ -35,7 +38,7 @@ respostas. Este projeto responde na hora as perguntas que já têm resposta na b
 entrega para a equipe as conversas que precisam de gente, e separa os clientes prontos para
 comprar dos que estão só pesquisando.
 
-## Valor para o negócio
+### Valor para o negócio
 
 | O que a loja ganha | Como o projeto entrega | Onde medir |
 |---|---|---|
@@ -50,6 +53,14 @@ comprar dos que estão só pesquisando.
 > `python -m atendimento.simular`, que gera conversas sintéticas a partir de roteiros. Eles
 > mostram como o painel funciona, não resultados de uma loja real. O próprio painel exibe esse
 > aviso quando há conversas simuladas.
+
+## O que o projeto demonstra
+
+- **RAG em PostgreSQL + pgvector** com busca híbrida (vetor + texto, Reciprocal Rank Fusion) e fontes citadas.
+- **Guardrails:** passa para humano em pedido de atendente, reclamação grave e baixa confiança; preço fora do catálogo é bloqueado.
+- **Qualificação de lead explicável:** nota fixa de 0 a 100 e temperatura, com envio opcional ao HubSpot.
+- **Roda sem chave:** LLM e embeddings opcionais, com plano B por regras (é o modo do CI).
+- **Avaliação do RAG** com 31 perguntas, medida a cada execução do CI.
 
 ## Arquitetura
 
@@ -85,6 +96,34 @@ flowchart LR
 | Painel | `painel/app.py` | Métricas de negócio em Streamlit |
 | Avaliação | `avaliacao/perguntas.yaml`, `atendimento/avaliar.py` | Mede a recuperação e o escalonamento |
 | Simulação | `atendimento/simular.py` | Conversas sintéticas para o painel |
+
+### API
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/` | Página de chat para demonstração |
+| `GET` | `/saude` | Saúde, trechos na base e modos ativos (LLM, embedding, CRM) |
+| `POST` | `/conversas` | Cria uma conversa |
+| `POST` | `/conversas/{id}/mensagens` | Recebe a mensagem e devolve resposta, fontes, `escalar_humano` e o lead |
+| `GET` | `/leads?temperatura=quente` | Leads por nota, com filtro opcional |
+| `GET` | `/metricas` | Tempo da 1ª resposta, % sem humano, leads por temperatura, temas, conversas recentes |
+
+### Qualificação do lead
+
+A cada mensagem o lead é atualizado (o que o cliente já disse fica). A nota é uma soma fixa:
+
+| Sinal | Pontos |
+|---|---|
+| Interesse identificado (categoria) | 20 |
+| Contato informado pelo cliente | 20 |
+| Intenção de compra alta / média | 20 / 10 |
+| Urgência alta / média | 20 / 10 |
+| Orçamento informado | 15 |
+| Nome | 5 |
+
+**Quente** a partir de 70, **morno** de 40 a 69, **frio** abaixo de 40. Quando o lead fica
+quente, a resposta avisa que um vendedor vai continuar e, com HubSpot configurado, ele é
+enviado ao CRM.
 
 ## Como rodar
 
@@ -145,35 +184,23 @@ resposta veio do `llm` ou das `regras`, e `GET /saude` mostra os modos ativos.
 Com `HUBSPOT_TOKEN` (app privado do plano grátis, escopo `crm.objects.contacts.write`), o lead
 que fica quente e deixou contato vira um contato no HubSpot. Sem token, fica só no banco.
 
-## API
+## Testes e CI
 
-| Método | Rota | Descrição |
-|---|---|---|
-| `GET` | `/` | Página de chat para demonstração |
-| `GET` | `/saude` | Saúde, trechos na base e modos ativos (LLM, embedding, CRM) |
-| `POST` | `/conversas` | Cria uma conversa |
-| `POST` | `/conversas/{id}/mensagens` | Recebe a mensagem e devolve resposta, fontes, `escalar_humano` e o lead |
-| `GET` | `/leads?temperatura=quente` | Leads por nota, com filtro opcional |
-| `GET` | `/metricas` | Tempo da 1ª resposta, % sem humano, leads por temperatura, temas, conversas recentes |
+- `pytest`: regras de extração, nota e temperatura do lead; guardrails; LLM válido, inválido,
+  fora do ar e com preço inventado (transporte HTTP simulado); embeddings; HubSpot simulado
+  (nunca é chamado no CI); e a API com PostgreSQL + pgvector de verdade.
+- CI no GitHub Actions: ruff, pytest com Postgres como serviço, e um job de ponta a ponta que
+  sobe o Docker Compose, roda a ingestão, conversa com a API (produto, política, lead quente,
+  pedido de atendente, pergunta fora do escopo), roda a avaliação, gera as conversas sintéticas
+  e tira as capturas de tela do chat e do painel com Playwright.
 
-## Qualificação do lead
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q          # os testes de API pulam se não houver Postgres em DATABASE_URL
+```
 
-A cada mensagem o lead é atualizado (o que o cliente já disse fica). A nota é uma soma fixa:
-
-| Sinal | Pontos |
-|---|---|
-| Interesse identificado (categoria) | 20 |
-| Contato informado pelo cliente | 20 |
-| Intenção de compra alta / média | 20 / 10 |
-| Urgência alta / média | 20 / 10 |
-| Orçamento informado | 15 |
-| Nome | 5 |
-
-**Quente** a partir de 70, **morno** de 40 a 69, **frio** abaixo de 40. Quando o lead fica
-quente, a resposta avisa que um vendedor vai continuar e, com HubSpot configurado, ele é
-enviado ao CRM.
-
-## Avaliação do RAG
+### Avaliação do RAG
 
 `python -m atendimento.avaliar` roda 31 perguntas de `avaliacao/perguntas.yaml` (produtos,
 políticas, pedidos de atendente, reclamações e perguntas fora do escopo) e mede se a fonte
@@ -193,7 +220,7 @@ mas o limiar precisa ser recalibrado. São 31 perguntas escritas junto com a bas
 número mede regressão, não qualidade em produção. A tabela completa fica no resumo de cada
 execução do CI.
 
-## Decisões
+## Decisões técnicas
 
 - **Roda sem chave.** LLM e embeddings são opcionais; o plano B (embedding local e resposta
   por modelo de texto) é o que roda no CI, então o projeto nunca depende de um serviço pago.
@@ -210,25 +237,15 @@ execução do CI.
 
 Mais detalhes e limitações em [docs/design.md](docs/design.md).
 
-## Testes
+## Limitações e próximos passos
 
-- `pytest`: regras de extração, nota e temperatura do lead; guardrails; LLM válido, inválido,
-  fora do ar e com preço inventado (transporte HTTP simulado); embeddings; HubSpot simulado
-  (nunca é chamado no CI); e a API com PostgreSQL + pgvector de verdade.
-- CI no GitHub Actions: ruff, pytest com Postgres como serviço, e um job de ponta a ponta que
-  sobe o Docker Compose, roda a ingestão, conversa com a API (produto, política, lead quente,
-  pedido de atendente, pergunta fora do escopo), roda a avaliação, gera as conversas sintéticas
-  e tira as capturas de tela do chat e do painel com Playwright.
-
-```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-pytest -q          # os testes de API pulam se não houver Postgres em DATABASE_URL
-```
-
-## Próximos passos
+As limitações estão em [docs/design.md](docs/design.md).
 
 - Ligar o atendimento ao WhatsApp (API oficial ou n8n) em vez do chat web.
 - Consulta estruturada ao catálogo para perguntas como "qual o notebook mais barato?".
 - Painel com filtro por período e comparação antes/depois quando houver dados reais.
 - Definir o nicho e o nome final do produto.
+
+## Autor
+
+Lucas Paton — [LinkedIn](https://www.linkedin.com/in/lucas-paton-120620268) · [GitHub](https://github.com/LucasPaton)

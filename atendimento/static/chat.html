@@ -5,33 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{NOME_PRODUTO}} · chat de demonstração</title>
 <style>
-  :root { --borda: #d9dee5; --fundo: #f5f7fa; --azul: #1d4ed8; --texto: #1f2937; }
+  /* Tema do projeto (o mesmo do banner): verde-noite, texto claro, primária esmeralda e laranja para lead quente. */
+  :root {
+    --fundo: #0b2321; --superficie: #123230; --superficie-2: #17403c; --borda: #1f4a45;
+    --texto: #ecfdf5; --texto-sec: #9dc4ba; --primaria: #34d399; --sobre-primaria: #06281f; --destaque: #fdba74;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; color: var(--texto); background: var(--fundo); }
-  header { padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--borda); }
-  header h1 { margin: 0; font-size: 18px; }
-  header p { margin: 2px 0 0; font-size: 13px; color: #6b7280; }
-  main { display: grid; grid-template-columns: 1fr 300px; gap: 16px; padding: 16px 24px; max-width: 1100px; margin: auto; }
-  #mensagens { background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 16px; height: 480px; overflow-y: auto; }
-  .msg { max-width: 80%; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; white-space: pre-wrap; line-height: 1.4; font-size: 14px; }
-  .cliente { margin-left: auto; background: var(--azul); color: #fff; }
-  .assistente { background: #eef1f5; }
-  .meta { font-size: 11px; color: #6b7280; margin-top: 6px; }
-  .humano { border-left: 4px solid #dc2626; }
-  form { display: flex; gap: 8px; margin-top: 10px; }
-  input { flex: 1; padding: 10px; border: 1px solid var(--borda); border-radius: 6px; font-size: 14px; }
-  button { padding: 10px 16px; border: 0; border-radius: 6px; background: var(--azul); color: #fff; font-weight: 600; cursor: pointer; }
-  aside { background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 16px; font-size: 14px; align-self: start; }
-  aside h2 { font-size: 15px; margin: 0 0 10px; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; }
-  dt { color: #6b7280; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Inter, Roboto, Arial, sans-serif; color: var(--texto); background: var(--fundo); line-height: 1.6; }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--borda); }
+  header .marca { display: flex; align-items: center; gap: 8px; }
+  header .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--primaria); box-shadow: 0 0 0 4px rgb(52 211 153 / .2); }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.15; }
+  header h1 span { color: var(--texto-sec); font-weight: 400; }
+  header p { margin: 4px 0 0; font-size: 14px; color: var(--texto-sec); }
+  main { display: grid; grid-template-columns: 1fr 300px; gap: 24px; padding: 24px; max-width: 1120px; margin: auto; }
+  #mensagens { background: var(--superficie); border: 1px solid var(--borda); border-radius: 16px; padding: 16px; height: 480px; overflow-y: auto; }
+  .msg { max-width: 80%; padding: 8px 16px; border-radius: 16px; margin-bottom: 8px; white-space: pre-wrap; font-size: 14px; }
+  .cliente { margin-left: auto; background: var(--primaria); color: var(--sobre-primaria); border-bottom-right-radius: 4px; }
+  .assistente { background: var(--superficie-2); border-bottom-left-radius: 4px; }
+  .meta { font-size: 12px; color: var(--texto-sec); margin-top: 4px; }
+  .humano { box-shadow: inset 4px 0 0 var(--destaque); }
+  form { display: flex; gap: 8px; margin-top: 16px; }
+  input { flex: 1; padding: 8px 16px; min-height: 44px; border: 1px solid var(--borda); border-radius: 12px; font: inherit; font-size: 14px; color: var(--texto); background: var(--superficie); }
+  input::placeholder { color: var(--texto-sec); }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+  button { padding: 8px 24px; min-height: 44px; border: 0; border-radius: 12px; background: var(--primaria); color: var(--sobre-primaria); font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { filter: brightness(1.08); }
+  aside { background: var(--superficie); border: 1px solid var(--borda); border-radius: 16px; padding: 16px 24px; font-size: 14px; align-self: start; }
+  aside h2 { font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--primaria); margin: 0 0 16px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+  dt { color: var(--texto-sec); }
   dd { margin: 0; font-weight: 600; }
-  .quente { color: #dc2626; } .morno { color: #d97706; } .frio { color: #2563eb; }
+  .quente { color: var(--destaque); } .morno { color: #fde68a; } .frio { color: #93c5fd; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>{{NOME_PRODUTO}} · {{NOME_LOJA}}</h1>
+  <div class="marca"><span class="ponto" aria-hidden="true"></span><h1>{{NOME_PRODUTO}} <span>· {{NOME_LOJA}}</span></h1></div>
   <p>Demonstração com loja e catálogo fictícios. Não informe dados pessoais reais.</p>
 </header>
 <main>
