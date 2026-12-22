@@ -134,6 +134,6 @@ if __name__ == "__main__":
         "Chat que responde pela base da loja e qualifica leads",
         ["RAG", "pgvector", "FastAPI"],
     )
-    (docs / "banner.svg").write_text(svg(*args), encoding="utf-8")
-    (docs / "social-preview.svg").write_text(svg(*args, social=True), encoding="utf-8")
+    (docs / "banner.svg").write_text(svg(*args), encoding="utf-8", newline="\n")
+    (docs / "social-preview.svg").write_text(svg(*args, social=True), encoding="utf-8", newline="\n")
     print("docs/banner.svg e docs/social-preview.svg gerados para", config.NOME_PRODUTO)
