@@ -9,6 +9,7 @@ import httpx
 from atendimento import config, llm
 from atendimento.busca import Resultado
 from atendimento.ingestao import preco_br
+from atendimento.lead import DadosLead
 from atendimento.texto import contem, normalizar
 
 log = logging.getLogger(__name__)
@@ -142,3 +143,38 @@ def responder(
         except llm.ERROS_LLM as e:
             log.warning("LLM indisponível ou resposta inválida (%s); usando regras", e)
     return resposta_por_regras(resultados)
+
+
+ROTULOS_CATEGORIA = {
+    "notebook": "notebook",
+    "monitor": "monitor",
+    "periferico": "periféricos",
+    "rede": "rede e Wi-Fi",
+    "armazenamento": "armazenamento",
+    "cabo": "cabos e adaptadores",
+    "acessorio": "acessórios",
+}
+
+
+def ajustar_para_lead(
+    resposta: Resposta, novo: DadosLead, lead: DadosLead, virou_quente: bool
+) -> Resposta:
+    """Mensagens com dados do cliente ("me chamo Ana, meu e-mail é...") não são perguntas
+    para a base: em vez de escalar por baixa confiança, o atendimento agradece. Quando o
+    lead fica quente, avisa que um vendedor vai continuar."""
+    informou = novo.nome or novo.contato or novo.orcamento or novo.intencao_compra == "alta"
+    if resposta.motivo_escalonamento == "baixa_confianca" and informou:
+        nome = f", {lead.nome}" if lead.nome else ""
+        texto = f"Obrigado{nome}! Anotei suas informações."
+        if not virou_quente:
+            categoria = ROTULOS_CATEGORIA.get(lead.interesse or "")
+            texto += (
+                f" Quer que eu sugira opções de {categoria}?"
+                if categoria
+                else (" Qual produto você procura?")
+            )
+        resposta = Resposta(texto=texto)
+    if virou_quente and not resposta.escalar_humano:
+        canal = f" pelo {lead.contato}" if lead.contato else ""
+        resposta.texto += f" Um vendedor vai falar com você{canal} para fechar o pedido."
+    return resposta

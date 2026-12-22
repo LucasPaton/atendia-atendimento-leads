@@ -1,7 +1,8 @@
 import pytest
 
 from atendimento.busca import Resultado
-from atendimento.resposta import motivo_para_escalar, responder
+from atendimento.lead import DadosLead
+from atendimento.resposta import ajustar_para_lead, motivo_para_escalar, responder
 from tests.conftest import cliente_fora_do_ar, cliente_llm
 
 SSD = Resultado(
@@ -80,3 +81,27 @@ def test_llm_com_problema_cai_para_regras(llm_configurado, cliente):
     r = responder("Tem SSD de 1 TB?", [SSD], cliente=cliente)
     assert r.origem == "regras"
     assert "R$ 449,00" in r.texto
+
+
+def test_dados_do_cliente_nao_escalam_por_baixa_confianca():
+    escalada = responder("me chamo Ana, ana@cliente.test", [])
+    novo = DadosLead(nome="Ana", contato="ana@cliente.test")
+    r = ajustar_para_lead(escalada, novo, novo.model_copy(update={"interesse": "monitor"}), False)
+    assert not r.escalar_humano
+    assert (
+        r.texto == "Obrigado, Ana! Anotei suas informações. Quer que eu sugira opções de monitor?"
+    )
+
+
+def test_lead_que_fica_quente_recebe_aviso_de_vendedor():
+    lead = DadosLead(nome="Ana", contato="ana@cliente.test")
+    r = ajustar_para_lead(responder("Tem SSD de 1 TB?", [SSD]), DadosLead(), lead, True)
+    assert r.texto.endswith(
+        "Um vendedor vai falar com você pelo ana@cliente.test para fechar o pedido."
+    )
+
+
+def test_pedido_de_humano_continua_escalando_mesmo_com_dados():
+    r = responder("Quero falar com um atendente, meu nome é Ana", [SSD])
+    r = ajustar_para_lead(r, DadosLead(nome="Ana"), DadosLead(nome="Ana"), True)
+    assert r.escalar_humano and "vendedor" not in r.texto

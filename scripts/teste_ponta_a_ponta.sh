@@ -28,6 +28,7 @@ conferir "interesse do lead" '.lead.interesse == "armazenamento"' "$r"
 r=$(enviar "$c" "Meu orçamento é até R$ 500, preciso para amanhã")
 r=$(enviar "$c" "Quero comprar, me chamo Ana e meu e-mail é ana@cliente.test")
 conferir "lead quente com contato" '.lead.temperatura == "quente" and .lead.contato == "ana@cliente.test"' "$r"
+conferir "lead quente segue para vendedor" '.escalar_humano == false and (.resposta | contains("vendedor"))' "$r"
 conferir "lead aparece em /leads" "true" \
   "$(curl -fsS "$API/leads?temperatura=quente" | jq --argjson id "$c" 'any(.conversa_id == $id)')"
 

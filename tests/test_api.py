@@ -77,6 +77,8 @@ def test_lead_evolui_ate_quente(api):
     )
     temperaturas = [r["lead"]["temperatura"] for r in respostas]
     assert temperaturas[0] == "frio" and temperaturas[-1] == "quente"
+    assert not respostas[-1]["escalar_humano"]
+    assert "vendedor vai falar com você pelo ana@cliente.test" in respostas[-1]["resposta"]
     final = respostas[-1]["lead"]
     assert (final["nome"], final["contato"], final["orcamento"]) == (
         "Ana",

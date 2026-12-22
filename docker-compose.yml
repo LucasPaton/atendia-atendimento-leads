@@ -48,7 +48,7 @@ services:
 
   painel:
     build: .
-    command: ["streamlit", "run", "painel/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    command: ["streamlit", "run", "painel/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false", "--client.toolbarMode=viewer"]
     environment:
       <<: *ambiente
       API_URL: http://api:8000

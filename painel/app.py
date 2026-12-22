@@ -9,6 +9,7 @@ import streamlit as st
 from atendimento import config
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
+CAMPOS_LEAD = ("nome", "contato", "interesse", "orcamento", "urgencia", "intencao_compra")
 
 st.set_page_config(page_title=f"{config.NOME_PRODUTO} · painel", layout="wide")
 st.title(f"{config.NOME_PRODUTO} · painel de atendimento")
@@ -52,7 +53,7 @@ if leads:
         [
             {
                 "conversa": lead["conversa_id"],
-                **lead["dados"],
+                **{campo: lead["dados"].get(campo) for campo in CAMPOS_LEAD},
                 "nota": lead["nota"],
                 "temperatura": lead["temperatura"],
                 "enviado ao CRM": lead["enviado_crm"],

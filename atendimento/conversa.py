@@ -7,7 +7,7 @@ import httpx
 
 from atendimento import crm, db, lead
 from atendimento.busca import buscar
-from atendimento.resposta import responder, resposta_escalada
+from atendimento.resposta import ajustar_para_lead, responder, resposta_escalada
 
 log = logging.getLogger(__name__)
 
@@ -31,7 +31,8 @@ def processar_mensagem(
             (conversa_id, texto),
         )
         registro = con.execute(
-            "SELECT dados, enviado_crm FROM leads WHERE conversa_id = %s", (conversa_id,)
+            "SELECT dados, temperatura, enviado_crm FROM leads WHERE conversa_id = %s",
+            (conversa_id,),
         ).fetchone()
 
     try:
@@ -41,13 +42,20 @@ def processar_mensagem(
         log.exception("Falha na busca; passando para humano")
         resultados, resposta = [], resposta_escalada("erro_busca")
 
-    # Se a busca achou um produto, ele vira o interesse padrão do lead.
-    produto = next((r for r in resultados if r.tipo == "produto"), None)
-    interesse = produto.metadados["categoria"] if produto and resposta.fontes else None
     anterior = lead.DadosLead(**registro["dados"]) if registro else lead.DadosLead()
-    dados = lead.atualizar(anterior, lead.extrair(texto, interesse, cliente_llm))
+    # Sem interesse ainda e a resposta foi sobre um produto: a categoria dele vira o interesse.
+    principal = resultados[0] if resultados and resposta.fontes else None
+    interesse = None
+    if not anterior.interesse and principal and principal.tipo == "produto":
+        interesse = principal.metadados["categoria"]
+    novo = lead.extrair(texto, interesse, cliente_llm)
+    dados = lead.atualizar(anterior, novo)
     nota = lead.nota(dados)
     temperatura = lead.temperatura(nota)
+    virou_quente = temperatura == "quente" and not (
+        registro and registro["temperatura"] == "quente"
+    )
+    resposta = ajustar_para_lead(resposta, novo, dados, virou_quente)
     enviado_crm = bool(registro and registro["enviado_crm"])
     if temperatura == "quente" and not enviado_crm:
         enviado_crm = crm.enviar_lead(dados)

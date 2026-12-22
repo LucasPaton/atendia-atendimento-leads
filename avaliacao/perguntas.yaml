@@ -84,3 +84,15 @@
 - pergunta: Vocês consertam geladeira e máquina de lavar?
   fonte:
   escalar: true
+- pergunta: Tem laptop barato para minha filha estudar?
+  fonte: P005
+  escalar: false
+- pergunta: Vocês aceitam boleto?
+  fonte: pagamento#1
+  escalar: false
+- pergunta: Meu pedido está atrasado, posso cancelar?
+  fonte: frete-e-prazos#4
+  escalar: false
+- pergunta: Vocês vendem placa de vídeo avulsa?
+  fonte:
+  escalar: true
