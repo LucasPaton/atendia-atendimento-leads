@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NOME_PRODUTO}} · chat de demonstração</title>
+<style>
+  :root { --borda: #d9dee5; --fundo: #f5f7fa; --azul: #1d4ed8; --texto: #1f2937; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: var(--texto); background: var(--fundo); }
+  header { padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--borda); }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 2px 0 0; font-size: 13px; color: #6b7280; }
+  main { display: grid; grid-template-columns: 1fr 300px; gap: 16px; padding: 16px 24px; max-width: 1100px; margin: auto; }
+  #mensagens { background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 16px; height: 480px; overflow-y: auto; }
+  .msg { max-width: 80%; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; white-space: pre-wrap; line-height: 1.4; font-size: 14px; }
+  .cliente { margin-left: auto; background: var(--azul); color: #fff; }
+  .assistente { background: #eef1f5; }
+  .meta { font-size: 11px; color: #6b7280; margin-top: 6px; }
+  .humano { border-left: 4px solid #dc2626; }
+  form { display: flex; gap: 8px; margin-top: 10px; }
+  input { flex: 1; padding: 10px; border: 1px solid var(--borda); border-radius: 6px; font-size: 14px; }
+  button { padding: 10px 16px; border: 0; border-radius: 6px; background: var(--azul); color: #fff; font-weight: 600; cursor: pointer; }
+  aside { background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 16px; font-size: 14px; align-self: start; }
+  aside h2 { font-size: 15px; margin: 0 0 10px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; }
+  dt { color: #6b7280; }
+  dd { margin: 0; font-weight: 600; }
+  .quente { color: #dc2626; } .morno { color: #d97706; } .frio { color: #2563eb; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{NOME_PRODUTO}} · {{NOME_LOJA}}</h1>
+  <p>Demonstração com loja e catálogo fictícios. Não informe dados pessoais reais.</p>
+</header>
+<main>
+  <section>
+    <div id="mensagens" aria-live="polite"></div>
+    <form id="formulario">
+      <label for="texto" hidden>Mensagem</label>
+      <input id="texto" autocomplete="off" placeholder="Pergunte sobre produtos, frete, troca, pagamento..." required>
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+  <aside>
+    <h2>Lead desta conversa</h2>
+    <dl id="lead"><dt>Temperatura</dt><dd>-</dd></dl>
+  </aside>
+</main>
+<script>
+  const caixa = document.getElementById("mensagens");
+  let conversaId = null;
+
+  function adicionar(texto, classe, meta) {
+    const div = document.createElement("div");
+    div.className = "msg " + classe;
+    div.textContent = texto;
+    if (meta) {
+      const m = document.createElement("div");
+      m.className = "meta";
+      m.textContent = meta;
+      div.appendChild(m);
+    }
+    caixa.appendChild(div);
+    caixa.scrollTop = caixa.scrollHeight;
+  }
+
+  function mostrarLead(lead) {
+    const rotulos = { temperatura: "Temperatura", nota: "Nota", nome: "Nome", contato: "Contato",
+      interesse: "Interesse", orcamento: "Orçamento", urgencia: "Urgência", intencao_compra: "Intenção" };
+    const dl = document.getElementById("lead");
+    dl.replaceChildren();
+    for (const [chave, rotulo] of Object.entries(rotulos)) {
+      const dt = document.createElement("dt"); dt.textContent = rotulo;
+      const dd = document.createElement("dd"); dd.textContent = lead[chave] ?? "-";
+      if (chave === "temperatura") dd.className = lead[chave];
+      dl.append(dt, dd);
+    }
+  }
+
+  document.getElementById("formulario").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const campo = document.getElementById("texto");
+    const texto = campo.value.trim();
+    if (!texto) return;
+    campo.value = "";
+    adicionar(texto, "cliente");
+    if (conversaId === null) {
+      conversaId = (await (await fetch("/conversas", { method: "POST" })).json()).id;
+    }
+    const r = await fetch(`/conversas/${conversaId}/mensagens`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto }),
+    });
+    const dados = await r.json();
+    const meta = dados.escalar_humano
+      ? `Passado para humano (${dados.motivo_escalonamento})`
+      : `Fontes: ${dados.fontes.join(", ")} · origem: ${dados.origem} · ${dados.tempo_resposta_ms} ms`;
+    adicionar(dados.resposta, "assistente" + (dados.escalar_humano ? " humano" : ""), meta);
+    mostrarLead(dados.lead);
+  });
+</script>
+</body>
+</html>

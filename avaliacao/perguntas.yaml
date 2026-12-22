@@ -1,0 +1,86 @@
+# Conjunto de avaliação do RAG.
+# fonte: id do produto (P026), trecho de política (documento#seção) ou documento inteiro
+# (atendimento). Vazio quando a pergunta deve ir para um humano.
+# escalar: se o atendimento deve passar a conversa para um humano.
+
+- pergunta: Vocês têm SSD NVMe de 1 TB?
+  fonte: P026
+  escalar: false
+- pergunta: Quanto custa o monitor gamer de 27 polegadas 165 Hz?
+  fonte: P008
+  escalar: false
+- pergunta: Tem notebook com Ryzen 7 e placa de vídeo dedicada para jogos?
+  fonte: P003
+  escalar: false
+- pergunta: Preciso de um roteador Wi-Fi 6 para minha casa
+  fonte: P019
+  escalar: false
+- pergunta: Vocês vendem teclado mecânico ABNT2 com ç?
+  fonte: P011
+  escalar: false
+- pergunta: Qual o preço do cabo HDMI de 2 metros?
+  fonte: P031
+  escalar: false
+- pergunta: Tem webcam Full HD para reuniões?
+  fonte: P016
+  escalar: false
+- pergunta: Quero um kit mesh para cobrir a casa toda
+  fonte: P021
+  escalar: false
+- pergunta: O notebook ultrafino com i7 está disponível?
+  fonte: P004
+  escalar: false
+- pergunta: Vocês têm nobreak bivolt para o computador?
+  fonte: P039
+  escalar: false
+- pergunta: Tem HD externo de 2 TB?
+  fonte: P028
+  escalar: false
+- pergunta: Procuro um adaptador USB-C para HDMI para meu notebook
+  fonte: P034
+  escalar: false
+- pergunta: Comprei pelo site e me arrependi, posso devolver?
+  fonte: troca-e-devolucao#1
+  escalar: false
+- pergunta: Como faço para pedir a devolução de um produto?
+  fonte: troca-e-devolucao#2
+  escalar: false
+- pergunta: Meu produto veio com defeito, como aciono a garantia?
+  fonte: garantia#2
+  escalar: false
+- pergunta: A garantia cobre queda ou dano por líquido?
+  fonte: garantia#3
+  escalar: false
+- pergunta: Qual o prazo de entrega para o Nordeste?
+  fonte: frete-e-prazos#1
+  escalar: false
+- pergunta: A partir de quanto o frete é grátis?
+  fonte: frete-e-prazos#2
+  escalar: false
+- pergunta: Posso retirar o pedido na loja física?
+  fonte: frete-e-prazos#3
+  escalar: false
+- pergunta: Dá para parcelar no cartão de crédito sem juros?
+  fonte: pagamento#3
+  escalar: false
+- pergunta: Tem desconto pagando no Pix?
+  fonte: pagamento#2
+  escalar: false
+- pergunta: Como vocês usam meus dados pessoais? Quero pedir a exclusão
+  fonte: privacidade#3
+  escalar: false
+- pergunta: Até que horas vocês atendem aos sábados?
+  fonte: atendimento
+  escalar: false
+- pergunta: Quero falar com um atendente, por favor
+  fonte:
+  escalar: true
+- pergunta: Fui cobrado duas vezes no cartão e vou reclamar no Procon
+  fonte:
+  escalar: true
+- pergunta: Qual a previsão do tempo para amanhã em Curitiba?
+  fonte:
+  escalar: true
+- pergunta: Vocês consertam geladeira e máquina de lavar?
+  fonte:
+  escalar: true
