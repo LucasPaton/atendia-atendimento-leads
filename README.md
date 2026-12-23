@@ -141,6 +141,9 @@ docker compose exec api python -m atendimento.simular       # opcional: conversa
 - Painel: <http://localhost:8501>
 - Documentação da API: <http://localhost:8000/docs>
 
+Teste de ponta a ponta: `./scripts/teste_ponta_a_ponta.sh` (precisa de `jq`) ou, no Windows,
+`.\scripts\teste_ponta_a_ponta.ps1`.
+
 Pelo terminal:
 
 ```bash
