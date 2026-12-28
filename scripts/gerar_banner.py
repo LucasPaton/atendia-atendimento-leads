@@ -44,47 +44,71 @@ def fundo_tematico(largura, altura, x0, livre):
     return "".join(partes)
 
 
-# Cores da mascote (coruja-das-torres: dourada, rosto branco em coração, olhos escuros).
-OURO, OURO_ESC, ROSTO, OLHO, BICO = "#D9A15C", "#B8793A", "#FFF8EE", "#1B1410", "#F2C9A0"
+# Cores da mascote: coruja branca com salpicos escuros e olhos amarelos.
+BRANCO, SOMBRA, SALPICO, IRIS, PUPILA = "#FFFFFF", "#DCE3E5", "#2A2F33", "#F6C445", "#14171A"
 
 
 def mascote():
-    """240x240: a Suindara, coruja-das-torres de fone atrás do balcão."""
-    pintas = "".join(
-        f'<circle cx="{x}" cy="{y}" r="2.5" fill="{OURO_ESC}"/>'
-        for x, y in ((106, 168), (134, 168), (120, 180), (100, 186), (140, 186))
+    """240x240: a Suindara, coruja branca de fone atrás do balcão, em estilo flat."""
+
+    def salpicos(pontos):
+        return "".join(
+            f'<path d="M{x - 3} {y}h6" stroke="{SALPICO}" stroke-width="3.2" '
+            'stroke-linecap="round"/>'
+            for x, y in pontos
+        )
+
+    olhos = "".join(
+        f'<circle cx="{x}" cy="97" r="16" fill="{IRIS}" stroke="#E0A92E" stroke-width="2"/>'
+        f'<circle cx="{x}" cy="98" r="8.5" fill="{PUPILA}"/>'
+        f'<circle cx="{x + 4}" cy="92" r="4.5" fill="#fff"/>'
+        f'<circle cx="{x - 5}" cy="104" r="2" fill="#fff" fill-opacity=".85"/>'
+        for x in (96, 144)
     )
+    asa = f'fill="{BRANCO}" stroke="{SOMBRA}" stroke-width="3" stroke-linejoin="round"'
     return (
-        # corpo, asas e barriga
-        f'<ellipse cx="120" cy="160" rx="62" ry="62" fill="{OURO}"/>'
-        f'<path d="M62 140C46 170 56 200 84 210L90 150Z" fill="{OURO_ESC}"/>'
-        f'<path d="M178 140C194 170 184 200 156 210L150 150Z" fill="{OURO_ESC}"/>'
-        f'<ellipse cx="120" cy="182" rx="36" ry="32" fill="{ROSTO}"/>{pintas}'
-        # cabeça e rosto em coração
-        f'<ellipse cx="120" cy="92" rx="70" ry="60" fill="{OURO}"/>'
-        f'<path d="M120 56C106 34 58 36 56 82C54 118 94 142 120 160C146 142 186 118 184 82'
-        f'C182 36 134 34 120 56Z" fill="{ROSTO}" stroke="{OURO_ESC}" stroke-width="5"/>'
+        # corpo e asas
+        f'<ellipse cx="120" cy="172" rx="58" ry="54" fill="{BRANCO}"/>'
+        f'<path d="M76 150C64 168 66 196 86 212C96 194 98 170 92 152Z" {asa}/>'
+        f'<path d="M164 150C176 168 174 196 154 212C144 194 142 170 148 152Z" {asa}/>'
+        + salpicos(
+            (
+                (80, 170),
+                (88, 184),
+                (78, 192),
+                (86, 200),
+                (160, 170),
+                (152, 184),
+                (162, 192),
+                (154, 200),
+                (108, 176),
+                (132, 176),
+                (120, 192),
+            )
+        )
+        # cabeça e rosto
+        + f'<path d="M120 28C170 28 196 58 196 98C196 138 164 158 120 158C76 158 44 138 44 98'
+        f'C44 58 70 28 120 28Z" fill="{BRANCO}"/>'
+        f'<path d="M120 62C110 46 68 44 64 86C61 116 92 140 120 152C148 140 179 116 176 86'
+        f'C172 44 130 46 120 62Z" fill="none" stroke="{SOMBRA}" stroke-width="3"/>'
+        + salpicos(((104, 40), (136, 40), (120, 34), (60, 72), (180, 72)))
         # olhos, bochechas e bico
-        f'<ellipse cx="97" cy="92" rx="11" ry="13" fill="{OLHO}"/>'
-        f'<ellipse cx="143" cy="92" rx="11" ry="13" fill="{OLHO}"/>'
-        f'<circle cx="101" cy="87" r="3.5" fill="#fff"/>'
-        f'<circle cx="147" cy="87" r="3.5" fill="#fff"/>'
-        f'<ellipse cx="82" cy="116" rx="9" ry="5" fill="#F4A59A" fill-opacity=".55"/>'
-        f'<ellipse cx="158" cy="116" rx="9" ry="5" fill="#F4A59A" fill-opacity=".55"/>'
-        f'<path d="M120 104L112 116Q120 127 128 116Z" fill="{BICO}" stroke="{OURO_ESC}" '
-        f'stroke-width="2" stroke-linejoin="round"/>'
+        + olhos
+        + '<ellipse cx="76" cy="124" rx="8" ry="4.5" fill="#F4A59A" fill-opacity=".55"/>'
+        '<ellipse cx="164" cy="124" rx="8" ry="4.5" fill="#F4A59A" fill-opacity=".55"/>'
+        f'<path d="M114 116Q120 113 126 116L121.5 128Q120 130 118.5 128Z" fill="{SALPICO}"/>'
         # fone de atendimento
-        f'<path d="M50 96C44 14 196 14 190 96" fill="none" stroke="{PRIM}" stroke-width="8" '
-        f'stroke-linecap="round"/>'
-        f'<rect x="38" y="80" width="22" height="34" rx="10" fill="{PRIM}"/>'
-        f'<rect x="180" y="80" width="22" height="34" rx="10" fill="{PRIM}"/>'
-        f'<path d="M50 112Q60 142 92 140" fill="none" stroke="{PRIM}" stroke-width="5" '
-        f'stroke-linecap="round"/><circle cx="96" cy="140" r="6" fill="{PRIM}"/>'
+        f'<path d="M44 92C44 2 196 2 196 92" fill="none" stroke="{PRIM}" stroke-width="7" '
+        'stroke-linecap="round"/>'
+        f'<rect x="32" y="80" width="22" height="36" rx="11" fill="{PRIM}"/>'
+        f'<rect x="186" y="80" width="22" height="36" rx="11" fill="{PRIM}"/>'
+        f'<path d="M43 114Q50 142 88 140" fill="none" stroke="{PRIM}" stroke-width="5" '
+        f'stroke-linecap="round"/><circle cx="92" cy="140" r="6" fill="{PRIM}"/>'
         # balcão e patinhas
-        f'<rect x="0" y="200" width="240" height="40" rx="10" fill="#17403C"/>'
-        f'<rect x="0" y="200" width="240" height="6" rx="3" fill="{PRIM}"/>'
-        f'<path d="M98 200q4-10 8 0q4-10 8 0M126 200q4-10 8 0q4-10 8 0" fill="{BICO}" '
-        f'stroke="{OURO_ESC}" stroke-width="2"/>'
+        '<rect x="0" y="204" width="240" height="36" rx="10" fill="#17403C"/>'
+        f'<rect x="0" y="204" width="240" height="6" rx="3" fill="{PRIM}"/>'
+        f'<path d="M98 205q4-9 8 0q4-9 8 0M126 205q4-9 8 0q4-9 8 0" fill="{BRANCO}" '
+        f'stroke="{SOMBRA}" stroke-width="2"/>'
     )
 
 

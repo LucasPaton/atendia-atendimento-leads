@@ -8,12 +8,12 @@
   <img src="https://img.shields.io/badge/Streamlit-0B2321?style=flat-square&logo=streamlit&logoColor=34D399" alt="Streamlit">
 </p>
 
-<img src="atendimento/static/suindara.svg" width="120" align="right" alt="Suindara, coruja-das-torres de fone atrás do balcão">
+<img src="atendimento/static/suindara.svg" width="120" align="right" alt="Suindara, coruja branca de fone atrás do balcão">
 
 **Oi, eu sou a Suindara: a coruja de balcão que atende os clientes da loja, responde só com o que a loja sabe e separa quem está pronto para comprar.**
 
-Suindara é um dos nomes brasileiros da coruja-das-torres, aquela de rosto branco em forma de
-coração. Como toda coruja, ela fica de olho: em cada pergunta, no catálogo e em quem está
+A mascote é uma coruja branca de olhos amarelos, com fone de atendimento e balcão.
+Como toda coruja, ela fica de olho: em cada pergunta, no catálogo e em quem está
 quase fechando a compra.
 
 Ela atende uma loja **fictícia** de informática e eletrônicos (Pixel Norte Informática).
@@ -39,7 +39,7 @@ montada por modelo de texto com os dados do catálogo. É nesse modo que o CI ro
 
 ## Por que uma coruja?
 
-A coruja-das-torres caça pela audição, captando sons mínimos. A Suindara faz o mesmo com cada
+A coruja caça pela audição, captando sons mínimos. A Suindara faz o mesmo com cada
 mensagem: percebe os sinais de interesse, orçamento, urgência e intenção de compra. Ela enxerga
 no escuro e fica acordada de noite; a Suindara responde a qualquer hora, sem fila. A coruja
 gira a cabeça e vê tudo ao redor; o painel mostra todas as conversas e separa os leads por
