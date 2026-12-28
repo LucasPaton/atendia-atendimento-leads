@@ -44,23 +44,55 @@ def fundo_tematico(largura, altura, x0, livre):
     return "".join(partes)
 
 
-def motivo():
-    """240x240: atendente (pontos digitando + faísca), cliente e etiqueta de lead quente."""
+# Cores da mascote (coruja-de-igreja: dourada, rosto branco em coração, olhos escuros).
+OURO, OURO_ESC, ROSTO, OLHO, BICO = "#D9A15C", "#B8793A", "#FFF8EE", "#1B1410", "#F2C9A0"
+
+
+def mascote():
+    """240x240: a Suindara, coruja-de-igreja de fone atrás do balcão."""
+    pintas = "".join(
+        f'<circle cx="{x}" cy="{y}" r="2.5" fill="{OURO_ESC}"/>'
+        for x, y in ((106, 168), (134, 168), (120, 180), (100, 186), (140, 186))
+    )
     return (
-        f'<rect x="8" y="28" width="168" height="72" rx="24" fill="{FUNDO}" stroke="{PRIM}" '
-        f'stroke-width="4"/><path d="M36 98L24 124L60 99" fill="{FUNDO}" stroke="{PRIM}" '
-        f'stroke-width="4" stroke-linejoin="round"/>'
-        f'<circle cx="62" cy="64" r="8" fill="{PRIM}"/><circle cx="92" cy="64" r="8" '
-        f'fill="{PRIM}" fill-opacity=".7"/><circle cx="122" cy="64" r="8" fill="{PRIM}" '
-        f'fill-opacity=".45"/>'
-        f'<path d="M176 12l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="{DEST}"/>'
-        f'<rect x="64" y="136" width="168" height="64" rx="22" fill="{PRIM}"/>'
-        f'<path d="M204 198L218 222L184 199" fill="{PRIM}"/>'
-        f'<rect x="88" y="156" width="96" height="8" rx="4" fill="{FUNDO}" fill-opacity=".75"/>'
-        f'<rect x="88" y="174" width="60" height="8" rx="4" fill="{FUNDO}" fill-opacity=".5"/>'
-        f'<rect x="0" y="196" width="88" height="28" rx="14" fill="{DEST}"/>'
-        f'<text x="44" y="215" font-size="13" font-weight="700" letter-spacing="1" '
-        f'fill="{FUNDO}" text-anchor="middle">QUENTE</text>'
+        # corpo, asas e barriga
+        f'<ellipse cx="120" cy="160" rx="62" ry="62" fill="{OURO}"/>'
+        f'<path d="M62 140C46 170 56 200 84 210L90 150Z" fill="{OURO_ESC}"/>'
+        f'<path d="M178 140C194 170 184 200 156 210L150 150Z" fill="{OURO_ESC}"/>'
+        f'<ellipse cx="120" cy="182" rx="36" ry="32" fill="{ROSTO}"/>{pintas}'
+        # cabeça e rosto em coração
+        f'<ellipse cx="120" cy="92" rx="70" ry="60" fill="{OURO}"/>'
+        f'<path d="M120 56C106 34 58 36 56 82C54 118 94 142 120 160C146 142 186 118 184 82'
+        f'C182 36 134 34 120 56Z" fill="{ROSTO}" stroke="{OURO_ESC}" stroke-width="5"/>'
+        # olhos, bochechas e bico
+        f'<ellipse cx="97" cy="92" rx="11" ry="13" fill="{OLHO}"/>'
+        f'<ellipse cx="143" cy="92" rx="11" ry="13" fill="{OLHO}"/>'
+        f'<circle cx="101" cy="87" r="3.5" fill="#fff"/>'
+        f'<circle cx="147" cy="87" r="3.5" fill="#fff"/>'
+        f'<ellipse cx="82" cy="116" rx="9" ry="5" fill="#F4A59A" fill-opacity=".55"/>'
+        f'<ellipse cx="158" cy="116" rx="9" ry="5" fill="#F4A59A" fill-opacity=".55"/>'
+        f'<path d="M120 104L112 116Q120 127 128 116Z" fill="{BICO}" stroke="{OURO_ESC}" '
+        f'stroke-width="2" stroke-linejoin="round"/>'
+        # fone de atendimento
+        f'<path d="M50 96C44 14 196 14 190 96" fill="none" stroke="{PRIM}" stroke-width="8" '
+        f'stroke-linecap="round"/>'
+        f'<rect x="38" y="80" width="22" height="34" rx="10" fill="{PRIM}"/>'
+        f'<rect x="180" y="80" width="22" height="34" rx="10" fill="{PRIM}"/>'
+        f'<path d="M50 112Q60 142 92 140" fill="none" stroke="{PRIM}" stroke-width="5" '
+        f'stroke-linecap="round"/><circle cx="96" cy="140" r="6" fill="{PRIM}"/>'
+        # balcão e patinhas
+        f'<rect x="0" y="200" width="240" height="40" rx="10" fill="#17403C"/>'
+        f'<rect x="0" y="200" width="240" height="6" rx="3" fill="{PRIM}"/>'
+        f'<path d="M98 200q4-10 8 0q4-10 8 0M126 200q4-10 8 0q4-10 8 0" fill="{BICO}" '
+        f'stroke="{OURO_ESC}" stroke-width="2"/>'
+    )
+
+
+def avatar():
+    """SVG avulso da mascote, usado no chat e no painel."""
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" '
+        f'aria-label="Suindara, a coruja de balcão"><title>Suindara</title>{mascote()}</svg>\n'
     )
 
 
@@ -81,7 +113,7 @@ def svg(nome, categoria, frase, lista, social=False):
     largura, altura = 1280, 640 if social else 320
     rotulo = escape(f"{nome}: {frase}")
     if social:
-        corte, fim, x0, livre = ".55", ".78", 640, (800, 140, 1170, 480)
+        corte, fim, x0, livre = ".55", ".78", 640, (790, 120, 1280, 520)
         meio = frase.rfind(" ", 0, len(frase) // 2 + 6)
         linhas = [frase[:meio], frase[meio + 1 :]]
         texto = (
@@ -95,9 +127,9 @@ def svg(nome, categoria, frase, lista, social=False):
             )
             + chips(lista, 80, 444, 180, 48, 18, 16)
         )
-        desenho = f'<g transform="translate(820,150) scale(1.4)">{motivo()}</g>'
+        desenho = f'<g transform="translate(820,150) scale(1.4)">{mascote()}</g>'
     else:
-        corte, fim, x0, livre = ".52", ".74", 560, (960, 24, 1224, 280)
+        corte, fim, x0, livre = ".52", ".74", 560, (940, 0, 1280, 320)
         texto = (
             f'<text x="64" y="92" font-size="14" letter-spacing="2" fill="{PRIM}" '
             f'font-weight="600">{escape(categoria)}</text>'
@@ -106,7 +138,7 @@ def svg(nome, categoria, frase, lista, social=False):
             f'<text x="64" y="200" font-size="21" fill="{SEC}">{escape(frase)}</text>'
             + chips(lista, 64, 236, 136, 36, 15, 14)
         )
-        desenho = f'<g transform="translate(976,40)">{motivo()}</g>'
+        desenho = f'<g transform="translate(976,40)">{mascote()}</g>'
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{largura}" height="{altura}" '
         f'viewBox="0 0 {largura} {altura}" role="img" aria-label="{rotulo}" '
@@ -131,11 +163,15 @@ if __name__ == "__main__":
     args = (
         config.NOME_PRODUTO,
         "ATENDIMENTO · VENDAS · IA",
-        "Chat que responde pela base da loja e qualifica leads",
+        "A coruja de balcão que atende pela base da loja e qualifica leads",
         ["RAG", "pgvector", "FastAPI"],
     )
     (docs / "banner.svg").write_text(svg(*args), encoding="utf-8", newline="\n")
     (docs / "social-preview.svg").write_text(
         svg(*args, social=True), encoding="utf-8", newline="\n"
+    )
+    raiz = docs.parent
+    (raiz / "atendimento" / "static" / "suindara.svg").write_text(
+        avatar(), encoding="utf-8", newline="\n"
     )
     print("docs/banner.svg e docs/social-preview.svg gerados para", config.NOME_PRODUTO)

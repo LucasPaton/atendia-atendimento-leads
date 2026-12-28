@@ -19,8 +19,9 @@
   do cliente é descartado.
 - **CRM desacoplado.** Sem `HUBSPOT_TOKEN` o lead fica só no banco. Falha no HubSpot é
   registrada no log e nunca derruba o atendimento.
-- **Nome provisório centralizado.** Nome do produto e da loja vêm de `NOME_PRODUTO` e
-  `NOME_LOJA` (`atendimento/config.py`); pacotes e tabelas usam nomes genéricos.
+- **Persona centralizada.** O nome da atendente (Suindara) e o da loja vêm de `NOME_PRODUTO`
+  e `NOME_LOJA` (`atendimento/config.py`) e entram no chat, no painel e no prompt do LLM;
+  pacotes e tabelas usam nomes genéricos.
 
 ## Limitações conhecidas
 

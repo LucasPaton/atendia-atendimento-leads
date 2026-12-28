@@ -20,7 +20,7 @@ dev = ["pytest>=8", "ruff>=0.8"]
 packages = ["atendimento"]
 
 [tool.setuptools.package-data]
-atendimento = ["static/*.html"]
+atendimento = ["static/*.html", "static/*.svg"]
 
 [tool.ruff]
 line-length = 100

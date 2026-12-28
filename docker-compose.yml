@@ -1,6 +1,6 @@
 x-ambiente: &ambiente
   DATABASE_URL: postgresql://atendimento:atendimento@postgres:5432/atendimento
-  NOME_PRODUTO: ${NOME_PRODUTO:-AtendIA}
+  NOME_PRODUTO: ${NOME_PRODUTO:-Suindara}
   NOME_LOJA: ${NOME_LOJA:-Pixel Norte Informática}
   LLM_BASE_URL: ${LLM_BASE_URL:-}
   LLM_MODEL: ${LLM_MODEL:-}

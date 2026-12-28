@@ -25,7 +25,9 @@ app = FastAPI(
     description=f"Atendimento e qualificação de leads da {config.NOME_LOJA} (loja fictícia).",
     lifespan=ciclo_de_vida,
 )
-PAGINA_CHAT = (Path(__file__).parent / "static" / "chat.html").read_text(encoding="utf-8")
+ESTATICOS = Path(__file__).parent / "static"
+PAGINA_CHAT = (ESTATICOS / "chat.html").read_text(encoding="utf-8")
+MASCOTE = (ESTATICOS / "suindara.svg").read_text(encoding="utf-8")
 
 
 class NovaMensagem(BaseModel):
@@ -34,8 +36,10 @@ class NovaMensagem(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 def chat():
-    return PAGINA_CHAT.replace("{{NOME_PRODUTO}}", config.NOME_PRODUTO).replace(
-        "{{NOME_LOJA}}", config.NOME_LOJA
+    return (
+        PAGINA_CHAT.replace("{{NOME_PRODUTO}}", config.NOME_PRODUTO)
+        .replace("{{NOME_LOJA}}", config.NOME_LOJA)
+        .replace("{{MASCOTE}}", MASCOTE)
     )
 
 

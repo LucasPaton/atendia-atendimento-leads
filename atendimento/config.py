@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 # Nome do produto e da loja num lugar só: API, chat, painel e títulos leem daqui.
-NOME_PRODUTO = os.getenv("NOME_PRODUTO", "AtendIA")
+NOME_PRODUTO = os.getenv("NOME_PRODUTO", "Suindara")
 NOME_LOJA = os.getenv("NOME_LOJA", "Pixel Norte Informática")
 
 DATABASE_URL = os.getenv(

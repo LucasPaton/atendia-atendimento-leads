@@ -1,6 +1,7 @@
 """Painel de resultados do atendimento (Streamlit). Lê os dados pela API."""
 
 import os
+from pathlib import Path
 
 import httpx
 import pandas as pd
@@ -19,9 +20,16 @@ CAMPOS_LEAD = {
 }
 COR = "#34D399"  # primária do tema (.streamlit/config.toml)
 
-st.set_page_config(page_title=f"{config.NOME_PRODUTO} · painel", layout="wide")
-st.title(f"{config.NOME_PRODUTO} · painel de atendimento")
-st.caption(f"{config.NOME_LOJA} (loja fictícia)")
+MASCOTE = (Path(config.__file__).parent / "static" / "suindara.svg").read_text(encoding="utf-8")
+
+st.set_page_config(page_title=f"{config.NOME_PRODUTO} · painel", page_icon="🦉", layout="wide")
+st.markdown(
+    f'<div style="display:flex;align-items:center;gap:16px">'
+    f'<div style="width:72px;flex:none">{MASCOTE}</div>'
+    f'<div><h1 style="padding:0">{config.NOME_PRODUTO} · painel de atendimento</h1>'
+    f'<p style="opacity:.75;margin:0">{config.NOME_LOJA} (loja fictícia)</p></div></div>',
+    unsafe_allow_html=True,
+)
 
 try:
     m = httpx.get(f"{API_URL}/metricas", timeout=10).json()

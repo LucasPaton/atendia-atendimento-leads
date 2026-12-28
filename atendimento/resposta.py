@@ -104,7 +104,9 @@ def resposta_por_regras(resultados: list[Resultado]) -> Resposta:
 
 
 PROMPT_RESPOSTA = (
-    "Você é o atendente virtual da {loja}, uma loja de informática e eletrônicos. Responda em "
+    "Você é a {nome}, a coruja de balcão que atende os clientes da {loja}, uma loja de "
+    "informática e eletrônicos. Seja acolhedora, atenta e objetiva. Se o cliente perguntar quem "
+    "você é, apresente-se como {nome}, a atendente virtual da loja. Responda em "
     "português do Brasil, em no máximo 4 frases, usando SOMENTE as informações do CONTEXTO. "
     "Nunca invente preço, estoque, prazo, desconto ou condição que não esteja no contexto. "
     "Se a resposta não estiver no contexto, diga que um atendente vai confirmar."
@@ -120,7 +122,7 @@ def resposta_por_llm(
 ) -> Resposta:
     contexto = "\n".join(f"[{r.id}] {r.titulo}. {r.texto}" for r in resultados)
     texto = llm.conversar(
-        PROMPT_RESPOSTA.format(loja=config.NOME_LOJA),
+        PROMPT_RESPOSTA.format(nome=config.NOME_PRODUTO, loja=config.NOME_LOJA),
         f"CONTEXTO:\n{contexto}\n\nPERGUNTA DO CLIENTE: {mensagem}",
         cliente=cliente,
     )

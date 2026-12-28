@@ -1,16 +1,23 @@
-<p align="center"><img src="docs/banner.svg" width="100%" alt="AtendIA: chat que responde pela base da loja e qualifica leads"></p>
+<p align="center"><img src="docs/banner.svg" width="100%" alt="Suindara: a coruja de balcão que atende pela base da loja e qualifica leads"></p>
 
 <p align="center">
-  <a href="https://github.com/LucasPaton/atendia-atendimento-leads/actions/workflows/ci.yml"><img src="https://github.com/LucasPaton/atendia-atendimento-leads/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/LucasPaton/suindara-atendimento-leads/actions/workflows/ci.yml"><img src="https://github.com/LucasPaton/suindara-atendimento-leads/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python_3.12-0B2321?style=flat-square&logo=python&logoColor=34D399" alt="Python 3.12">
   <img src="https://img.shields.io/badge/FastAPI-0B2321?style=flat-square&logo=fastapi&logoColor=34D399" alt="FastAPI">
   <img src="https://img.shields.io/badge/PostgreSQL_+_pgvector-0B2321?style=flat-square&logo=postgresql&logoColor=34D399" alt="PostgreSQL + pgvector">
   <img src="https://img.shields.io/badge/Streamlit-0B2321?style=flat-square&logo=streamlit&logoColor=34D399" alt="Streamlit">
 </p>
 
-**Atendimento com IA para loja de informática: responde só com o que a loja sabe, passa para humano quando deve e separa quem está pronto para comprar.**
-Atendente virtual para uma loja **fictícia** de informática e eletrônicos (Pixel Norte
-Informática). O cliente pergunta no chat; a IA responde **só com o que está no catálogo e
+<img src="atendimento/static/suindara.svg" width="120" align="right" alt="Suindara, coruja-de-igreja de fone atrás do balcão">
+
+**Oi, eu sou a Suindara: a coruja de balcão que atende os clientes da loja, responde só com o que a loja sabe e separa quem está pronto para comprar.**
+
+Suindara é o nome brasileiro da coruja-de-igreja, aquela de rosto branco em forma de
+coração. Como toda coruja, ela fica de olho: em cada pergunta, no catálogo e em quem está
+quase fechando a compra.
+
+Ela atende uma loja **fictícia** de informática e eletrônicos (Pixel Norte Informática).
+O cliente pergunta no chat; a Suindara responde **só com o que está no catálogo e
 nas políticas da loja** (RAG com PostgreSQL + pgvector), cita as fontes, passa para um
 humano quando não deve responder sozinha e, a cada mensagem, **qualifica o lead** (interesse,
 orçamento, urgência, intenção de compra) com nota de 0 a 100. Lead quente pode ir direto para
@@ -26,9 +33,9 @@ montada por modelo de texto com os dados do catálogo. É nesse modo que o CI ro
 |---|---|
 | ![Chat de demonstração](docs/chat.png) | ![Painel com dados simulados](docs/painel.png) |
 
-> "AtendIA" é um nome provisório. Nome do produto e da loja vêm das variáveis
-> `NOME_PRODUTO` e `NOME_LOJA` e aparecem na API, no chat e no painel.
-> O banner sai de `scripts/gerar_banner.py`, que lê o mesmo `NOME_PRODUTO`.
+> Nome da atendente e da loja vêm das variáveis `NOME_PRODUTO` e `NOME_LOJA` e aparecem na
+> API, no chat, no painel e no prompt do LLM. A mascote e o banner são SVG próprios gerados por
+> `scripts/gerar_banner.py`.
 
 ## Visão geral
 
@@ -44,7 +51,7 @@ comprar dos que estão só pesquisando.
 |---|---|---|
 | Resposta imediata, 24 horas | Respostas em milissegundos a partir do catálogo e das políticas | Painel: tempo médio da 1ª resposta |
 | Menos carga na equipe | Dúvidas repetidas (frete, troca, Pix, estoque) resolvidas sem humano | Painel: % resolvidas sem humano |
-| Sem resposta errada sobre preço | A IA só usa o contexto recuperado; preço fora do catálogo é bloqueado | Testes e avaliação do RAG |
+| Sem resposta errada sobre preço | A Suindara só usa o contexto recuperado; preço fora do catálogo é bloqueado | Testes e avaliação do RAG |
 | Atendente entra quando importa | Pedido de atendente, reclamação grave (Procon, cobrança em dobro) e pergunta fora da base vão para humano | Campo `escalar_humano` |
 | Vendedor foca em quem vai comprar | Nota 0–100 e temperatura do lead; lead quente avisado e enviado ao CRM | Painel: leads por temperatura, `GET /leads?temperatura=quente` |
 | Saber o que o cliente procura | Produtos e políticas mais consultados | Painel: temas mais consultados |
@@ -93,6 +100,7 @@ flowchart LR
 | CRM | `atendimento/crm.py` | Envia lead quente ao HubSpot se houver `HUBSPOT_TOKEN` |
 | Fluxo e métricas | `atendimento/conversa.py` | Liga tudo, grava mensagens com tempo de resposta e calcula as métricas |
 | API e chat | `atendimento/api.py`, `atendimento/static/chat.html` | Rotas REST e página de chat para demonstração |
+| Mascote | `scripts/gerar_banner.py`, `atendimento/static/suindara.svg` | Desenho da Suindara (SVG), usado no banner, no chat e no painel |
 | Painel | `painel/app.py` | Métricas de negócio em Streamlit |
 | Avaliação | `avaliacao/perguntas.yaml`, `atendimento/avaliar.py` | Mede a recuperação e o escalonamento |
 | Simulação | `atendimento/simular.py` | Conversas sintéticas para o painel |
@@ -130,8 +138,8 @@ enviado ao CRM.
 Requisito: Docker com Docker Compose.
 
 ```bash
-git clone https://github.com/LucasPaton/atendia-atendimento-leads.git
-cd atendia-atendimento-leads
+git clone https://github.com/LucasPaton/suindara-atendimento-leads.git
+cd suindara-atendimento-leads
 docker compose up -d --build --wait
 docker compose exec api python -m atendimento.ingestao      # carrega catálogo e políticas
 docker compose exec api python -m atendimento.simular       # opcional: conversas sintéticas
@@ -247,7 +255,6 @@ As limitações estão em [docs/design.md](docs/design.md).
 - Ligar o atendimento ao WhatsApp (API oficial ou n8n) em vez do chat web.
 - Consulta estruturada ao catálogo para perguntas como "qual o notebook mais barato?".
 - Painel com filtro por período e comparação antes/depois quando houver dados reais.
-- Definir o nicho e o nome final do produto.
 
 ## Autor
 
