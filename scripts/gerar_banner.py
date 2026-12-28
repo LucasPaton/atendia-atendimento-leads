@@ -5,7 +5,6 @@ rode `python scripts/gerar_banner.py` de novo. O PNG da prévia social sai do SV
 um navegador headless (comando no fim do README, seção "Identidade visual").
 """
 
-import random
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -15,33 +14,38 @@ FONTE = "-apple-system, Segoe UI, Inter, Roboto, Arial, sans-serif"
 FUNDO, TEXTO, SEC, PRIM, DEST = "#0B2321", "#ECFDF5", "#9DC4BA", "#34D399", "#FDBA74"
 
 
-def balao(x, y, w, h, opacidade, cauda_direita=False):
-    """Balão de conversa em contorno; a cauda fica embaixo, à esquerda ou à direita."""
-    cx = x + w - 14 if cauda_direita else x + 14
-    dx = 8 if cauda_direita else -8
+def balao(x, y, w, h, cliente, miolo):
+    """Balão de conversa: cliente à direita (mais forte), atendente à esquerda."""
+    opac, cauda = (".22", x + w - 18) if cliente else (".10", x + 18)
+    dx = 10 if cliente else -10
     return (
-        f'<g stroke="{PRIM}" stroke-opacity="{opacidade:.2f}" stroke-width="2" fill="none">'
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2:.0f}"/>'
-        f'<path d="M{cx - 6} {y + h - 1}L{cx + dx} {y + h + 9}L{cx + 6} {y + h - 2}"/></g>'
+        f'<g fill="{PRIM}" fill-opacity="{opac}" stroke="{PRIM}" stroke-opacity=".7" '
+        f'stroke-width="2" stroke-linejoin="round">'
+        f'<path d="M{cauda - 7} {y + h - 1}L{cauda + dx} {y + h + 11}L{cauda + 7} {y + h - 1}"/>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16"/></g>{miolo}'
     )
 
 
-def fundo_tematico(largura, altura, x0, livre):
-    """Balões espalhados à direita, mais fortes perto da borda (o degradê some com o resto).
+def linhas(x, y, larguras, cor):
+    return "".join(
+        f'<rect x="{x}" y="{y + i * 14}" width="{w}" height="6" rx="3" fill="{cor}" '
+        'fill-opacity=".55"/>'
+        for i, w in enumerate(larguras)
+    )
 
-    `livre` = (x1, y1, x2, y2), área do motivo onde não entra balão de fundo.
-    """
-    rnd = random.Random(7)
-    partes = []
-    for _ in range(int(altura / 320 * 40)):
-        x = rnd.uniform(x0, largura - 40)
-        y = rnd.uniform(8, altura - 40)
-        w = rnd.choice((44, 60, 76, 96))
-        if x + w > livre[0] and x < livre[2] and y + 34 > livre[1] and y < livre[3]:
-            continue
-        op = 0.13 + 0.47 * ((x - x0) / (largura - x0)) * rnd.uniform(0.4, 1)
-        partes.append(balao(round(x), round(y), w, 24, op, rnd.random() < 0.5))
-    return "".join(partes)
+
+def conversa():
+    """220x212: conversa curta (cliente, atendente, cliente, atendente digitando)."""
+    pontos = "".join(
+        f'<circle cx="{20 + i * 16}" cy="186" r="4.5" fill="{PRIM}" fill-opacity="{o}"/>'
+        for i, o in enumerate((".95", ".7", ".45"))
+    )
+    return (
+        balao(70, 0, 150, 34, True, linhas(88, 14, [114], TEXTO))
+        + balao(0, 52, 176, 48, False, linhas(18, 64, [138, 96], SEC))
+        + balao(104, 118, 116, 34, True, linhas(122, 132, [80], TEXTO))
+        + balao(0, 168, 68, 36, False, pontos)
+    )
 
 
 # Cores da mascote: coruja branca com salpicos escuros e olhos amarelos.
@@ -137,7 +141,7 @@ def svg(nome, categoria, frase, lista, social=False):
     largura, altura = 1280, 640 if social else 320
     rotulo = escape(f"{nome}: {frase}")
     if social:
-        corte, fim, x0, livre = ".55", ".78", 640, (790, 120, 1280, 520)
+        fundo = '<g transform="translate(700,160) scale(.95)">' + conversa() + "</g>"
         meio = frase.rfind(" ", 0, len(frase) // 2 + 6)
         linhas = [frase[:meio], frase[meio + 1 :]]
         texto = (
@@ -151,9 +155,9 @@ def svg(nome, categoria, frase, lista, social=False):
             )
             + chips(lista, 80, 444, 180, 48, 18, 16)
         )
-        desenho = f'<g transform="translate(820,150) scale(1.4)">{mascote()}</g>'
+        desenho = f'<g transform="translate(930,150) scale(1.3)">{mascote()}</g>'
     else:
-        corte, fim, x0, livre = ".52", ".74", 560, (940, 0, 1280, 320)
+        fundo = f'<g transform="translate(712,54)">{conversa()}</g>'
         texto = (
             f'<text x="64" y="92" font-size="14" letter-spacing="2" fill="{PRIM}" '
             f'font-weight="600">{escape(categoria)}</text>'
@@ -167,12 +171,11 @@ def svg(nome, categoria, frase, lista, social=False):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{largura}" height="{altura}" '
         f'viewBox="0 0 {largura} {altura}" role="img" aria-label="{rotulo}" '
         f'font-family="{FONTE}"><title>{rotulo}</title>'
-        f'<defs><clipPath id="c"><rect width="{largura}" height="{altura}" rx="16"/></clipPath>'
-        f'<linearGradient id="f" x1="0" x2="1"><stop offset="{corte}" stop-color="{FUNDO}"/>'
-        f'<stop offset="{fim}" stop-color="{FUNDO}" stop-opacity="0"/></linearGradient></defs>'
-        f'<g clip-path="url(#c)"><rect width="{largura}" height="{altura}" fill="{FUNDO}"/>'
-        f"{fundo_tematico(largura, altura, x0, livre)}"
-        f'<rect width="{largura}" height="{altura}" fill="url(#f)"/></g>'
+        f'<defs><clipPath id="c"><rect width="{largura}" height="{altura}" rx="16"/>'
+        "</clipPath>"
+        "</defs>"
+        f'<g clip-path="url(#c)"><rect width="{largura}" height="{altura}" fill="{FUNDO}"/></g>'
+        f"{fundo}"
         f"{texto}{desenho}</svg>\n"
     )
 
