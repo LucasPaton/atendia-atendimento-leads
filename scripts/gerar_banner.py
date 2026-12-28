@@ -44,12 +44,12 @@ def fundo_tematico(largura, altura, x0, livre):
     return "".join(partes)
 
 
-# Cores da mascote (coruja-de-igreja: dourada, rosto branco em coração, olhos escuros).
+# Cores da mascote (coruja-das-torres: dourada, rosto branco em coração, olhos escuros).
 OURO, OURO_ESC, ROSTO, OLHO, BICO = "#D9A15C", "#B8793A", "#FFF8EE", "#1B1410", "#F2C9A0"
 
 
 def mascote():
-    """240x240: a Suindara, coruja-de-igreja de fone atrás do balcão."""
+    """240x240: a Suindara, coruja-das-torres de fone atrás do balcão."""
     pintas = "".join(
         f'<circle cx="{x}" cy="{y}" r="2.5" fill="{OURO_ESC}"/>'
         for x, y in ((106, 168), (134, 168), (120, 180), (100, 186), (140, 186))
