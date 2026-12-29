@@ -1,0 +1,19 @@
+# Demonstração pública no Render (plano grátis). Em Render: New → Blueprint → este repositório.
+# O banco é um PostgreSQL com pgvector no Neon (plano grátis): copie a connection string de lá.
+services:
+  - type: web
+    name: suindara-atendimento-leads
+    runtime: docker
+    plan: free
+    healthCheckPath: /saude
+    envVars:
+      - key: DATABASE_URL
+        sync: false # connection string do Neon, colada só no painel do Render
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: llama-3.3-70b-versatile
+      - key: LLM_API_KEY
+        sync: false # chave do Groq, colada só no painel do Render
+      - key: COTA_DIARIA
+        value: "200" # mensagens por dia que a demo pode gastar; 5% por visitante, teto de 80%

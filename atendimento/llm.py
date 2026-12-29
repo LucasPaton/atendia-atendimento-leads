@@ -14,6 +14,7 @@ def conversar(
     corpo = {
         "model": config.LLM_MODEL,
         "temperature": 0,
+        "max_tokens": 400,  # demo pública: respostas curtas
         "messages": [
             {"role": "system", "content": sistema},
             {"role": "user", "content": usuario},

@@ -107,3 +107,14 @@ def test_conversa_inexistente_e_validacao(api):
 def test_pagina_de_chat_usa_nome_configurado(api):
     pagina = api.get("/").text
     assert config.NOME_PRODUTO in pagina and "{{NOME_PRODUTO}}" not in pagina
+
+
+def test_limite_da_demo_responde_por_regras(api, monkeypatch, llm_configurado):
+    from atendimento import api as modulo_api
+    from atendimento.limite import Limite
+
+    lim = Limite(cota_diaria=10, pct_visitante=10, pct_teto=100)  # 1 por visitante
+    lim.registrar("testclient")  # gasta a única mensagem permitida
+    monkeypatch.setattr(modulo_api, "limite", lim)
+    resposta = _conversar(api, "Vocês têm SSD NVMe de 1 TB?")[0]
+    assert resposta["limite"] == "visitante" and resposta["origem"] == "regras"

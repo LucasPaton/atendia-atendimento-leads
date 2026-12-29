@@ -142,6 +142,28 @@ A cada mensagem o lead é atualizado (o que o cliente já disse fica). A nota é
 quente, a resposta avisa que um vendedor vai continuar e, com HubSpot configurado, ele é
 enviado ao CRM.
 
+## Demonstração pública
+
+A Suindara roda no **plano grátis do Render** ([`render.yaml`](render.yaml) + [`Dockerfile`](Dockerfile)), com o banco
+**PostgreSQL + pgvector no Neon** (também grátis). Em Render, **New → Blueprint** e escolher este repositório. Só duas
+coisas são coladas à mão, no painel do Render e nunca no código: a connection string do Neon (`DATABASE_URL`) e a chave
+do LLM (`LLM_API_KEY`). No primeiro start, a API cria as tabelas e carrega o catálogo e as políticas sozinha.
+
+> O serviço grátis dorme depois de 15 min sem visitas: **a primeira abertura pode levar cerca de 1 minuto.**
+
+Para a cota grátis do LLM não acabar, a demonstração tem limites (em [`atendimento/limite.py`](atendimento/limite.py)):
+
+| Limite | Padrão | Variável |
+|---|---|---|
+| Mensagens por dia que a demo pode gastar | 200 | `COTA_DIARIA` |
+| Fatia por visitante (por IP, por dia) | 5% da cota | `LIMITE_SESSAO_PCT` |
+| Teto do projeto por dia | 80% da cota | `TETO_DIARIO_PCT` |
+| Tamanho da mensagem / da resposta | 500 caracteres / 400 tokens | fixos |
+
+Passou do limite, a Suindara avisa (com a coruja dormindo) e continua respondendo pelo modelo de texto, sem gastar nada.
+
+**Custo:** US$ 0. Render free, Neon free e Groq no plano gratuito; sem chave, tudo roda no modo de regras.
+
 ## Como rodar
 
 Requisito: Docker com Docker Compose.
