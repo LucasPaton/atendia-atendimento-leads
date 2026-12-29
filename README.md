@@ -158,7 +158,7 @@ Para a cota grátis do LLM não acabar, a demonstração tem limites (em [`atend
 | Mensagens por dia que a demo pode gastar | 200 | `COTA_DIARIA` |
 | Fatia por visitante (por IP, por dia) | 5% da cota | `LIMITE_SESSAO_PCT` |
 | Teto do projeto por dia | 80% da cota | `TETO_DIARIO_PCT` |
-| Tamanho da mensagem / da resposta | 500 caracteres / 400 tokens | fixos |
+| Tamanho da mensagem / da resposta | 500 caracteres / 800 tokens | fixos |
 
 Passou do limite, a Suindara avisa (com a coruja dormindo) e continua respondendo pelo modelo de texto, sem gastar nada.
 

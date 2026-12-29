@@ -14,12 +14,14 @@ def conversar(
     corpo = {
         "model": config.LLM_MODEL,
         "temperature": 0,
-        "max_tokens": 400,  # demo pública: respostas curtas
+        "max_tokens": 800,  # demo pública: respostas curtas
         "messages": [
             {"role": "system", "content": sistema},
             {"role": "user", "content": usuario},
         ],
     }
+    if "gpt-oss" in config.LLM_MODEL:  # raciocina antes de responder: raciocínio curto
+        corpo["reasoning_effort"] = "low"
     if json_saida:
         corpo["response_format"] = {"type": "json_object"}
     cabecalhos = {"Authorization": f"Bearer {config.LLM_API_KEY}"} if config.LLM_API_KEY else {}
