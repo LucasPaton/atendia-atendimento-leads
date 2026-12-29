@@ -37,6 +37,12 @@
   dt { color: var(--texto-sec); }
   dd { margin: 0; font-weight: 600; }
   .quente { color: var(--destaque); } .morno { color: #fde68a; } .frio { color: #93c5fd; }
+  footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 24px; font-size: 12px; color: var(--texto-sec); }
+  .dormindo { display: flex; gap: 12px; align-items: center; box-shadow: inset 4px 0 0 var(--texto-sec); }
+  .dormindo svg { width: 48px; height: 48px; flex: none; }
+  .zzz { color: var(--primaria); font-weight: 700; animation: zzz 2s ease-in-out infinite; }
+  @keyframes zzz { 50% { opacity: .3; transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .zzz { animation: none; } }
   @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -52,7 +58,7 @@
     </div>
     <form id="formulario">
       <label for="texto" hidden>Mensagem</label>
-      <input id="texto" autocomplete="off" placeholder="Pergunte sobre produtos, frete, troca, pagamento..." required>
+      <input id="texto" autocomplete="off" maxlength="500" placeholder="Pergunte sobre produtos, frete, troca, pagamento..." required>
       <button type="submit">Enviar</button>
     </form>
   </section>
@@ -61,9 +67,29 @@
     <dl id="lead"><dt>Temperatura</dt><dd>-</dd></dl>
   </aside>
 </main>
+<footer role="note">Projeto de demonstração: as respostas são curtas e o uso é limitado para economizar recursos. Hospedado grátis no Render, que dorme quando ninguém usa: a primeira abertura pode levar cerca de 1 minuto.</footer>
+<template id="coruja-dormindo">{{MASCOTE_DORMINDO}}</template>
 <script>
   const caixa = document.getElementById("mensagens");
   let conversaId = null;
+  const AVISO_LIMITE = {
+    visitante: "Você chegou ao limite de perguntas desta demonstração por hoje. Volte amanhã! Enquanto isso, respondo pelo modo básico.",
+    geral: "A demonstração atingiu o limite de uso de hoje. Ela volta amanhã; enquanto isso, respondo pelo modo básico.",
+  };
+
+  function avisarLimite(tipo) {
+    const div = document.createElement("div");
+    div.className = "msg assistente dormindo";
+    div.append(document.getElementById("coruja-dormindo").content.cloneNode(true));
+    const texto = document.createElement("span");
+    texto.textContent = AVISO_LIMITE[tipo] + " ";
+    const zzz = document.createElement("span");
+    zzz.className = "zzz"; zzz.textContent = "Zzz";
+    texto.append(zzz);
+    div.append(texto);
+    caixa.appendChild(div);
+    caixa.scrollTop = caixa.scrollHeight;
+  }
 
   function adicionar(texto, classe, meta) {
     const div = document.createElement("div");
@@ -106,6 +132,11 @@
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto }),
     });
     const dados = await r.json();
+    if (!r.ok) {
+      adicionar("Não consegui ler essa mensagem. Escreva até 500 caracteres e tente de novo.", "assistente");
+      return;
+    }
+    if (dados.limite) avisarLimite(dados.limite);
     const meta = dados.escalar_humano
       ? `Passado para humano (${dados.motivo_escalonamento})`
       : `Fontes: ${dados.fontes.join(", ") || "-"} · origem: ${dados.origem} · ${dados.tempo_resposta_ms} ms`;

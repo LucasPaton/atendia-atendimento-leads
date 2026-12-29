@@ -1,6 +1,7 @@
 """Configuração por variáveis de ambiente. Tudo que é opcional tem padrão que roda sem chave."""
 
 import os
+from contextvars import ContextVar
 from pathlib import Path
 
 # Nome do produto e da loja num lugar só: API, chat, painel e títulos leem daqui.
@@ -31,5 +32,9 @@ LIMIAR_SIMILARIDADE = float(os.getenv("LIMIAR_SIMILARIDADE", "0.2"))
 HUBSPOT_TOKEN = os.getenv("HUBSPOT_TOKEN", "")
 
 
+# Desligado por requisição quando o visitante passa do limite da demonstração.
+LLM_LIBERADO: ContextVar[bool] = ContextVar("LLM_LIBERADO", default=True)
+
+
 def llm_configurado() -> bool:
-    return bool(LLM_BASE_URL and LLM_MODEL)
+    return bool(LLM_BASE_URL and LLM_MODEL) and LLM_LIBERADO.get()
